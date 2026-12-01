@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}FindIt — Submit Lost or Found Report{% endblock %}
+
+{% block content %}
+<main class="container" style="max-width: 760px;">
+
+  <div style="margin-bottom: 2rem;">
+    <a href="{{ url_for('index') }}" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink-secondary); text-decoration: none;">
+      ← Back to Directory
+    </a>
+    <h1 style="font-family: var(--font-heading); font-size: 2.2rem; font-weight: 700; margin-top: 0.5rem; letter-spacing: -0.02em;">
+      Register a Campus Item Report
+    </h1>
+    <p style="font-size: 0.95rem; color: var(--ink-secondary);">
+      Provide specific details to allow the automated Scikit-Learn matching algorithm to cross-reference existing records.
+    </p>
+  </div>
+
+  <div class="clean-card" style="padding: 2rem;">
+    <form method="POST" action="{{ url_for('report_item') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      
+      <!-- Report Type Selector -->
+      <div style="margin-bottom: 1.5rem;">
+        <label style="font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--ink-secondary); display: block; margin-bottom: 0.5rem;">
+          Report Type
+        </label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <label style="display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem 1rem; border: 1.5px solid var(--border-card); border-radius: var(--radius-sm); cursor: pointer; background-color: var(--bg-surface-soft);">
+            <input type="radio" name="report_type" value="lost" {% if initial_type != 'found' %}checked{% endif %} required>
+            <div>
+              <div style="font-family: var(--font-heading); font-weight: 700; font-size: 0.95rem; color: var(--crimson-lost);">🔍 Lost Item</div>
+              <div style="font-size: 0.75rem; color: var(--ink-muted);">I misplaced this item</div>
+            </div>
+          </label>
+
+          <label style="display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem 1rem; border: 1.5px solid var(--border-card); border-radius: var(--radius-sm); cursor: pointer; background-color: var(--bg-surface-soft);">
+            <input type="radio" name="report_type" value="found" {% if initial_type == 'found' %}checked{% endif %} required>
+            <div>
+              <div style="font-family: var(--font-heading); font-weight: 700; font-size: 0.95rem; color: var(--cobalt-primary);">📦 Found Item</div>
+              <div style="font-size: 0.75rem; color: var(--ink-muted);">I recovered this item</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Item Title -->
+      <div style="margin-bottom: 1.25rem;">
+        <label class="field-label" style="display: block; margin-bottom: 0.35rem;">Item Title / Name *</label>
+        <input type="text" name="title" required class="input-text" style="width: 100%;" placeholder="e.g. Boat Airdopes 141 (Black Case), Casio fx-991CW Calculator">
+      </div>
+
+      <!-- Category & Date Grid -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+        <div>
+          <label class="field-label" style="display: block; margin-bottom: 0.35rem;">Category *</label>
+          <select name="category" required class="select-custom" style="width: 100%;">
+            <option value="Electronics">Electronics (Laptops, Phones, Earbuds)</option>
+            <option value="Documents / IDs">Documents / IDs (College ID, Metro Card, Wallet)</option>
+            <option value="Accessories">Accessories (Watches, Glasses, Jewelry)</option>
+            <option value="Keys">Keys (Bike Keys, Dorm Keys, Keychains)</option>
+            <option value="Bags & Luggage">Bags & Luggage (Backpacks, Pouches)</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label" style="display: block; margin-bottom: 0.35rem;">Event Date *</label>
+          <input type="date" name="event_date" required class="input-text" style="width: 100%;" value="{{ now.strftime('%Y-%m-%d') }}">
+        </div>
+      </div>
+
+      <!-- Campus Location -->
+      <div style="margin-bottom: 1.25rem;">
+        <label class="field-label" style="display: block; margin-bottom: 0.35rem;">Campus Location *</label>
+        <input type="text" name="location" required class="input-text" style="width: 100%;" placeholder="e.g. Central Library (2nd Floor Reading Room), Canteen Counter, CS Lab 3">
+        <span style="font-size: 0.75rem; color: var(--ink-muted); margin-top: 0.25rem; display: block;">
+          Be specific (zone, floor, room number) to ensure accurate spatial proximity matching.
+        </span>
+      </div>
+
+      <!-- Detailed Description -->
+      <div style="margin-bottom: 1.25rem;">
+        <label class="field-label" style="display: block; margin-bottom: 0.35rem;">Detailed Description *</label>
+        <textarea name="description" required rows="4" class="input-text" style="width: 100%;" placeholder="Provide distinct characteristics: color, brand, model, noticeable scratches, stickers, condition..."></textarea>
+      </div>
+
+      <!-- Photograph Upload -->
+      <div style="margin-bottom: 1.75rem;">
+        <label class="field-label" style="display: block; margin-bottom: 0.35rem;">Item Photograph (Optional)</label>
+        <input type="file" name="image" accept="image/png, image/jpeg, image/webp" class="input-text" style="width: 100%; padding: 0.5rem;">
+        <span style="font-size: 0.75rem; color: var(--ink-muted); margin-top: 0.25rem; display: block;">
+          Accepted formats: JPG, PNG, WEBP (Max size: 5 MB)
+        </span>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary" style="padding: 0.65rem 1.75rem;">Submit Report</button>
+      </div>
+
+    </form>
+  </div>
+
+</main>
+{% endblock %}

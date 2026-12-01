@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}FindIt — Case #{{ item.id }}: {{ item.title }}{% endblock %}
+
+{% block content %}
+<main class="container" style="max-width: 900px;">
+
+  <div style="margin-bottom: 1.5rem;">
+    <a href="{{ url_for('index') }}" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink-secondary); text-decoration: none;">
+      ← Back to Directory
+    </a>
+  </div>
+
+  <div class="clean-card" style="padding: 2.25rem; margin-bottom: 2rem;">
+    <div class="card-top" style="margin-bottom: 1.25rem;">
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        {% if item.report_type == 'lost' %}
+          <span class="tag tag-lost" style="font-size: 0.8rem; padding: 4px 10px;">LOST REPORT</span>
+          <span class="case-num" style="font-size: 0.9rem;">#LST-{{ item.id }}</span>
+        {% else %}
+          <span class="tag tag-found" style="font-size: 0.8rem; padding: 4px 10px;">FOUND ITEM</span>
+          <span class="case-num" style="font-size: 0.9rem;">#FND-{{ item.id }}</span>
+        {% endif %}
+      </div>
+
+      <div>
+        {% if item.status == 'recovered' %}
+          <span class="tag" style="background-color: var(--emerald-soft); color: var(--emerald-found); font-size: 0.8rem; padding: 4px 10px;">✓ STATUS: RECOVERED</span>
+        {% elif item.status == 'claimed' %}
+          <span class="tag" style="background-color: var(--amber-soft); color: var(--amber-alert); font-size: 0.8rem; padding: 4px 10px;">⏳ STATUS: CLAIM PENDING</span>
+        {% elif item.status == 'closed' %}
+          <span class="tag" style="background-color: var(--bg-surface-soft); color: var(--ink-muted); font-size: 0.8rem; padding: 4px 10px;">✕ STATUS: CLOSED</span>
+        {% else %}
+          <span class="tag" style="background-color: var(--cobalt-soft); color: var(--cobalt-primary); font-size: 0.8rem; padding: 4px 10px;">● STATUS: OPEN</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <h1 style="font-family: var(--font-heading); font-size: 2.25rem; font-weight: 700; line-height: 1.2; margin-bottom: 1rem;">
+      {{ item.title }}
+    </h1>
+
+    <div class="card-meta-chips" style="margin-bottom: 1.5rem;">
+      <span class="meta-chip">🏷️ {{ item.category }}</span>
+      <span class="meta-chip">📍 {{ item.location }}</span>
+      <span class="meta-chip">📅 Date: {{ item.event_date }}</span>
+      <span class="meta-chip">👤 Logged by: {{ item.reporter_name }}</span>
+    </div>
+
+    {% if item.image_path %}
+      <div style="margin-bottom: 1.75rem; border-radius: var(--radius-md); overflow: hidden; max-height: 380px; background-color: var(--bg-surface-soft); border: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: center;">
+        <img src="{{ url_for('static', filename='uploads/' + item.image_path) }}" alt="{{ item.title }}" style="width: 100%; max-height: 380px; object-fit: contain;">
+      </div>
+    {% endif %}
+
+    <div style="margin-bottom: 2rem;">
+      <h3 style="font-family: var(--font-mono); font-size: 0.8rem; text-transform: uppercase; color: var(--ink-muted); letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+        Detailed Description & Marks
+      </h3>
+      <p style="font-size: 1.05rem; line-height: 1.6; color: var(--ink-primary); background-color: var(--bg-surface-soft); padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+        {{ item.description }}
+      </p>
+    </div>
+
+    <!-- Lifecycle Status Management (Only Reporter or Admin) -->
+    {% if session.get('user_id') == item.user_id or session.get('user_role') == 'admin' %}
+      <div style="border-top: 1px solid var(--border-subtle); padding-top: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-secondary);">Manage Item Status:</span>
+        <form method="POST" action="{{ url_for('update_item_status', item_id=item.id) }}" style="display: flex; gap: 0.5rem; align-items: center;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <select name="status" class="select-custom" style="padding: 0.4rem 0.75rem; font-size: 0.85rem;">
+            <option value="open" {% if item.status == 'open' %}selected{% endif %}>Open</option>
+            <option value="claimed" {% if item.status == 'claimed' %}selected{% endif %}>Claimed</option>
+            <option value="recovered" {% if item.status == 'recovered' %}selected{% endif %}>Recovered</option>
+            <option value="closed" {% if item.status == 'closed' %}selected{% endif %}>Closed</option>
+          </select>
+          <button type="submit" class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.85rem;">Update Status</button>
+        </form>
+      </div>
+    {% endif %}
+
+  </div>
+
+  <!-- Potential Matches Section for this item -->
+  {% if matches %}
+    <section style="margin-bottom: 2.5rem;">
+      <div class="section-headline">
+        <h2>Automated Matches for this Item</h2>
+        <span style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--cobalt-primary); font-weight: 700;">
+          {{ matches|length }} Candidate(s) Found
+        </span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        {% for m in matches %}
+          <div class="clean-card" style="padding: 1.25rem 1.5rem; border-color: {% if m.is_strong %}var(--cobalt-primary){% else %}var(--border-card){% endif %};">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <span class="match-score-pill" style="font-size: 0.9rem; padding: 3px 8px;">{{ m.percentage }}%</span>
+                <span style="font-family: var(--font-heading); font-weight: 700; font-size: 1.1rem;">
+                  <a href="{{ url_for('item_detail', item_id=m.cand_id) }}" style="color: inherit; text-decoration: none;">
+                    {{ m.cand_title }}
+                  </a>
+                </span>
+              </div>
+              <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-muted);">
+                #{{ m.cand_id }} &bull; {{ m.cand_category }}
+              </span>
+            </div>
+
+            <p style="font-size: 0.9rem; color: var(--ink-secondary); margin-bottom: 0.75rem;">
+              {{ m.cand_desc }}
+            </p>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--ink-muted);">
+              <span>Location: {{ m.cand_location }} &bull; Date: {{ m.cand_date }}</span>
+              <a href="{{ url_for('item_detail', item_id=m.cand_id) }}" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.35rem 0.75rem;">
+                Inspect Candidate →
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <!-- Claim Submission Form (Only if Found Item and user is not finder and item is open) -->
+  {% if item.report_type == 'found' and item.status == 'open' and session.get('user_id') != item.user_id %}
+    <section id="claim-section" class="clean-card" style="padding: 2rem; border-color: var(--cobalt-primary);">
+      <div style="margin-bottom: 1.25rem;">
+        <h3 style="font-family: var(--font-heading); font-size: 1.35rem; font-weight: 700;">
+          Submit Ownership Verification Claim
+        </h3>
+        <p style="font-size: 0.875rem; color: var(--ink-secondary); margin-top: 0.25rem;">
+          Per PRD Section FR-1.5: To prevent fraudulent claims, describe identifying marks not visible publicly (e.g., custom stickers, serial number, lock screen wallpaper, specific contents).
+        </p>
+      </div>
+
+      <form method="POST" action="{{ url_for('submit_claim', item_id=item.id) }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div style="margin-bottom: 1.25rem;">
+          <label class="field-label" style="display: block; margin-bottom: 0.35rem;">Proof of Ownership / Identifying Characteristics *</label>
+          <textarea name="proof_text" required rows="3" class="input-text" style="width: 100%;" placeholder="Provide distinct proof details only the rightful owner would know (e.g. custom stickers, scratch, contents, password/lock screen details)..."></textarea>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <label class="field-label" style="display: block; margin-bottom: 0.35rem;">Attach Proof Photograph / Image (Optional)</label>
+          <input type="file" name="proof_image" accept="image/png, image/jpeg, image/webp" class="input-text" style="width: 100%; padding: 0.5rem;">
+          <span style="font-size: 0.75rem; color: var(--ink-muted); margin-top: 0.25rem; display: block;">
+            Have an old photo with the item, purchase bill/receipt, box, or warranty card? Uploading a photo dramatically speeds up claim verification. (Max size: 5 MB)
+          </span>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end;">
+          <button type="submit" class="btn btn-primary" style="padding: 0.65rem 1.5rem;">
+            Submit Claim with Proof
+          </button>
+        </div>
+      </form>
+    </section>
+  {% endif %}
+
+  <!-- Existing Claims on this item (Visible to Finder or Admin) -->
+  {% if claims and (session.get('user_id') == item.user_id or session.get('user_role') == 'admin') %}
+    <section style="margin-top: 2.5rem;">
+      <h3 style="font-family: var(--font-heading); font-size: 1.35rem; font-weight: 700; margin-bottom: 1rem;">
+        Submitted Ownership Claims ({{ claims|length }})
+      </h3>
+
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        {% for c in claims %}
+          <div class="clean-card" style="padding: 1.25rem 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <span style="font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700;">
+                Claimant: {{ c.claimant_name }} ({{ c.claimant_email }})
+              </span>
+              <span class="tag" style="{% if c.status == 'approved' %}background-color: var(--emerald-soft); color: var(--emerald-found);{% elif c.status == 'rejected' %}background-color: var(--crimson-soft); color: var(--crimson-lost);{% else %}background-color: var(--amber-soft); color: var(--amber-alert);{% endif %}">
+                STATUS: {{ c.status|upper }}
+              </span>
+            </div>
+
+            <p style="font-size: 0.9rem; color: var(--ink-primary); background-color: var(--bg-surface-soft); padding: 0.75rem 1rem; border-radius: var(--radius-sm); margin-bottom: 0.75rem; line-height: 1.5;">
+              <strong>Verification Details:</strong> {{ c.proof_text }}
+            </p>
+
+            {% if c.proof_image %}
+              <div style="margin-bottom: 1rem;">
+                <div style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 0.35rem;">
+                  📷 Attached Proof Photograph:
+                </div>
+                <a href="{{ url_for('static', filename='uploads/' + c.proof_image) }}" target="_blank" style="display: inline-block; border: 1px solid var(--border-card); border-radius: var(--radius-sm); overflow: hidden; background-color: #000;">
+                  <img src="{{ url_for('static', filename='uploads/' + c.proof_image) }}" alt="Claim verification photo" style="max-height: 160px; max-width: 100%; object-fit: contain; display: block;">
+                </a>
+                <span style="display: block; font-size: 0.75rem; color: var(--ink-muted); margin-top: 0.25rem;">(Click image to view full resolution)</span>
+              </div>
+            {% endif %}
+
+            {% if c.status == 'pending' %}
+              <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                <form method="POST" action="{{ url_for('claim_action', claim_id=c.id) }}" style="display: inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="action" value="reject">
+                  <button type="submit" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.4rem 0.85rem;">Reject Claim</button>
+                </form>
+                <form method="POST" action="{{ url_for('claim_action', claim_id=c.id) }}" style="display: inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="action" value="approve">
+                  <button type="submit" class="btn btn-primary" style="font-size: 0.8rem; padding: 0.4rem 0.85rem; background-color: var(--emerald-found);">
+                    Approve & Mark Recovered
+                  </button>
+                </form>
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+</main>
+{% endblock %}

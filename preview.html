@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>FindIt — Campus Lost & Found Registry</title>
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+  <!-- Sticky Navbar (Clean Desktop + 3-Dash Mobile Dropdown) -->
+  <header class="navbar">
+    <div class="navbar-container">
+      
+      <!-- Brand Logo (Left) -->
+      <a href="#" class="brand-title">FindIt<span class="brand-dot">.</span></a>
+
+      <!-- Desktop Navigation Links (Hidden on Mobile) -->
+      <nav class="desktop-nav">
+        <ul class="nav-links">
+          <li><a href="#" class="nav-link active">Directory</a></li>
+          <li><a href="#" class="nav-link">Matches <span class="tag tag-match">2</span></a></li>
+          <li><a href="#" class="nav-link">My Claims</a></li>
+          <li><a href="#" class="nav-link">Analytics</a></li>
+        </ul>
+      </nav>
+
+      <!-- Desktop Action Buttons (Hidden on Mobile) -->
+      <div class="desktop-actions">
+        <a href="#report-lost" class="btn btn-secondary btn-sm">+ Report Lost</a>
+        <a href="#report-found" class="btn btn-primary btn-sm">+ Report Found</a>
+        <a href="#signin" class="btn btn-secondary btn-sm">Sign In</a>
+      </div>
+
+      <!-- Mobile 3-Dash Menu Dropdown Button (Visible on <=768px, 440x956, 412x924, 360x800) -->
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation dropdown">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+      </button>
+
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div class="mobile-dropdown-menu" id="mobileDropdownMenu">
+      <div class="mobile-menu-inner">
+        <div class="mobile-menu-links">
+          <a href="#" class="mobile-menu-item active">
+            <span>📁 Campus Directory</span>
+            <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-muted);">142 Items</span>
+          </a>
+          <a href="#" class="mobile-menu-item">
+            <span>✨ Automated Matches</span>
+            <span class="tag tag-match">2 New</span>
+          </a>
+          <a href="#" class="mobile-menu-item">
+            <span>📋 My Claims & Proofs</span>
+          </a>
+          <a href="#" class="mobile-menu-item">
+            <span>🔔 Alerts & Notifications</span>
+            <span class="tag tag-lost">1</span>
+          </a>
+          <a href="#" class="mobile-menu-item">
+            <span>📊 Campus Analytics</span>
+          </a>
+        </div>
+
+        <div class="mobile-menu-actions">
+          <a href="#report-lost" class="btn btn-crimson" style="width: 100%;">
+            🔍 Report Lost Item
+          </a>
+          <a href="#report-found" class="btn btn-primary" style="width: 100%;">
+            📦 Report Found Item
+          </a>
+          <a href="#signin" class="btn btn-secondary" style="width: 100%;">
+            Sign In / Register
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. Hero: Mobile Optimized -->
+    <section class="hero-spotlight">
+      <div class="hero-text">
+        <h1>Lost something on campus? <br><span>Let's find it.</span></h1>
+        <p>
+          FindIt connects lost belongings with finders using smart automated matching. Report an item in seconds and get notified the moment a match appears.
+        </p>
+      </div>
+
+      <!-- Two Core Actions: Lost vs Found -->
+      <div class="hero-action-tiles">
+        <a href="#report-lost" class="action-tile tile-lost">
+          <div>
+            <div class="tile-icon">🔍</div>
+            <div class="tile-title">I Lost Something</div>
+            <div class="tile-desc">Log your item details to trigger automated campus matching.</div>
+          </div>
+          <div class="tile-cta">Report Lost Item →</div>
+        </a>
+
+        <a href="#report-found" class="action-tile tile-found">
+          <div>
+            <div class="tile-icon">📦</div>
+            <div class="tile-title">I Found Something</div>
+            <div class="tile-desc">Submit a found item so the rightful owner can verify ownership.</div>
+          </div>
+          <div class="tile-cta">Report Found Item →</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 2. High-Impact Match Hero: Seamless Stack on Mobile -->
+    <section class="match-hero-card">
+      <div class="match-header-row">
+        <div class="match-badge-wrap">
+          <span class="match-score-pill">89% MATCH</span>
+          <div>
+            <div class="match-title">Potential Match Found for Your Lost Item</div>
+            <div style="font-size: 0.8rem; color: var(--ink-secondary);">Scored by Scikit-Learn TF-IDF + Location & Date Proximity</div>
+          </div>
+        </div>
+        <button class="btn btn-primary">Review & Claim Item →</button>
+      </div>
+
+      <div class="match-compare-grid">
+        <div class="match-col">
+          <h4>Your Reported Lost Item</h4>
+          <p>Boat Airdopes 141 (Black)</p>
+          <span>Lost: Nov 24 at Central Library, 2nd Floor</span>
+        </div>
+
+        <div class="match-divider">VS</div>
+
+        <div class="match-col">
+          <h4>Candidate Found Item (#FND-1098)</h4>
+          <p>Wireless Earbuds in Black Oval Case</p>
+          <span>Found: Nov 25 at Central Library (Desk 14)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Touch-Friendly Search & Horizontally-Scrollable Filters -->
+    <section>
+      <div class="search-bar-clean">
+        <div class="search-input-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" class="search-input" placeholder="Search by title, location (e.g. 'Library'), or description...">
+        </div>
+        <button class="btn btn-primary" style="padding: 0.65rem 1.25rem;">Search</button>
+      </div>
+
+      <!-- Quick Filter Pills with Smooth Touch Scroll -->
+      <div class="quick-filter-pills">
+        <button class="filter-pill active">All Records (142)</button>
+        <button class="filter-pill">🔴 Lost Only (84)</button>
+        <button class="filter-pill">🟢 Found Only (58)</button>
+        <button class="filter-pill">🎧 Electronics</button>
+        <button class="filter-pill">🪪 IDs & Cards</button>
+        <button class="filter-pill">🎒 Bags</button>
+        <button class="filter-pill">🔑 Keys</button>
+      </div>
+    </section>
+
+    <!-- 4. Clean, Breathable Responsive Item Grid -->
+    <section>
+      <div class="section-headline">
+        <h2>Recent Campus Reports</h2>
+        <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-muted);">Auto-refreshed 2m ago</span>
+      </div>
+
+      <div class="item-grid">
+
+        <!-- Card 1: Lost Item -->
+        <article class="clean-card">
+          <div class="card-top">
+            <span class="tag tag-lost">Lost Item</span>
+            <span class="case-num">#LST-2041</span>
+          </div>
+          <h3 class="card-title">Boat Airdopes 141 (Black Case)</h3>
+          <p class="card-desc">
+            Matte black charging case with minor scratches. Has small white sticker residue on the left earbud. Left near charging socket.
+          </p>
+          <div class="card-meta-chips">
+            <span class="meta-chip">📍 Central Library</span>
+            <span class="meta-chip">⚡ Electronics</span>
+          </div>
+          <div class="card-action-row">
+            <span class="card-date">Reported Nov 24</span>
+            <div>
+              <button class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">View Details</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: Found Item -->
+        <article class="clean-card" style="border-color: #C7D2FE;">
+          <div class="card-top">
+            <span class="tag tag-found">Found Item</span>
+            <span class="case-num">#FND-1098</span>
+          </div>
+          <h3 class="card-title">Wireless Earbuds Case</h3>
+          <p class="card-desc">
+            Found on reading desk 14 next to the charging strip. Black oval case with both earbuds inside. Safely handed to desk attendant.
+          </p>
+          <div class="card-meta-chips">
+            <span class="meta-chip">📍 Central Library</span>
+            <span class="meta-chip">⚡ Electronics</span>
+            <span class="meta-chip" style="background-color: var(--cobalt-soft); color: var(--cobalt-primary); font-weight: 600;">
+              ✨ 89% Match
+            </span>
+          </div>
+          <div class="card-action-row">
+            <span class="card-date">Found Nov 25</span>
+            <div>
+              <button class="btn btn-primary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">Claim Item</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3: Found Document -->
+        <article class="clean-card">
+          <div class="card-top">
+            <span class="tag tag-found">Found Item</span>
+            <span class="case-num">#FND-1095</span>
+          </div>
+          <h3 class="card-title">College ID Card + Transit Smart Card</h3>
+          <p class="card-desc">
+            Blue lanyard with student identity card and blue metro smart card inside a transparent protective sleeve.
+          </p>
+          <div class="card-meta-chips">
+            <span class="meta-chip">📍 Student Canteen</span>
+            <span class="meta-chip">🪪 Documents / IDs</span>
+          </div>
+          <div class="card-action-row">
+            <span class="card-date">Found Nov 25</span>
+            <div>
+              <button class="btn btn-primary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">Claim Item</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 4: Lost Calculator -->
+        <article class="clean-card">
+          <div class="card-top">
+            <span class="tag tag-lost">Lost Item</span>
+            <span class="case-num">#LST-2038</span>
+          </div>
+          <h3 class="card-title">Scientific Calculator (Casio fx-991CW)</h3>
+          <p class="card-desc">
+            Black slide cover with initials "R.S." scratched on the reverse. Left behind after Mathematics exam in Hall 304.
+          </p>
+          <div class="card-meta-chips">
+            <span class="meta-chip">📍 Academic Block 3</span>
+            <span class="meta-chip">⚡ Electronics</span>
+          </div>
+          <div class="card-action-row">
+            <span class="card-date">Reported Nov 23</span>
+            <div>
+              <button class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">View Details</button>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 5. Ownership Verification & Proof Photo Upload Preview (PRD FR-1.5) -->
+    <section style="margin-top: 3.5rem;">
+      <div class="clean-card" style="padding: 1.75rem; border-color: var(--cobalt-primary);">
+        <div style="border-bottom: 1px solid var(--border-card); padding-bottom: 0.85rem; margin-bottom: 1.25rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+            <span class="tag tag-found">VERIFICATION WORKFLOW</span>
+            <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-muted);">#CLM-NEW</span>
+          </div>
+          <h3 style="font-family: var(--font-heading); font-size: 1.35rem; font-weight: 700;">
+            Claiming Item #FND-1098: Wireless Earbuds Case
+          </h3>
+          <p style="font-size: 0.875rem; color: var(--ink-secondary); margin-top: 0.25rem;">
+            Provide verification details and an optional proof image (an old photo of you with the item, original bill/receipt, warranty card, or purchase box) so the finder can confirm your ownership.
+          </p>
+        </div>
+
+        <form onsubmit="event.preventDefault(); alert('Claim submitted with proof photo!');">
+          <div style="margin-bottom: 1.25rem;">
+            <label class="field-label" style="display: block; margin-bottom: 0.35rem;">Private Marks / Identifying Details *</label>
+            <textarea class="input-text" rows="3" placeholder="Describe identifying marks only the owner would know (e.g. scratch on hinge, name engraved, custom sticker residue)..." style="width: 100%;">Left earbud has slight white sticker residue on bottom stem, case has faint scuff mark near USB-C port.</textarea>
+          </div>
+
+          <div style="margin-bottom: 1.5rem;">
+            <label class="field-label" style="display: block; margin-bottom: 0.35rem;">📷 Attach Proof Photograph / Old Picture (Optional)</label>
+            <input type="file" accept="image/*" class="input-text" style="width: 100%; padding: 0.5rem;">
+            <span style="font-size: 0.75rem; color: var(--ink-muted); margin-top: 0.25rem; display: block;">
+              Attach an old photograph of your item, purchase receipt/invoice, or product packaging. (Max: 5 MB)
+            </span>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+            <button type="button" class="btn btn-secondary">Cancel</button>
+            <button type="submit" class="btn btn-primary" style="padding: 0.65rem 1.5rem;">
+              Submit Ownership Claim & Proof
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="static/js/main.js"></script>
+</body>
+</html>

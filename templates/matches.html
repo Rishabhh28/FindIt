@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}FindIt — Automated Matching Center{% endblock %}
+
+{% block content %}
+<main class="container">
+
+  <div style="margin-bottom: 2rem;">
+    <h1 style="font-family: var(--font-heading); font-size: 2.2rem; font-weight: 700; letter-spacing: -0.02em;">
+      Intelligent Matching Center
+    </h1>
+    <p style="font-size: 0.95rem; color: var(--ink-secondary);">
+      The Scikit-Learn matching engine pairs lost reports with found items using weighted TF-IDF description vectorization, category match, location clustering, and directional date proximity.
+    </p>
+  </div>
+
+  <!-- Matching Engine Architecture Legend -->
+  <div style="background-color: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-md); padding: 1.25rem 1.5rem; margin-bottom: 2rem; box-shadow: var(--shadow-sm);">
+    <div style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 0.5rem;">
+      Engine Weights & Evaluation Model (PRD Section 4)
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; font-size: 0.85rem;">
+      <div>📝 <strong>Description (35%):</strong> TF-IDF Cosine + Fuzzy</div>
+      <div>🏷️ <strong>Category (25%):</strong> Exact Match</div>
+      <div>📍 <strong>Location (20%):</strong> Campus Zone Proximity</div>
+      <div>📅 <strong>Date (20%):</strong> 14-day Directional Decay</div>
+    </div>
+  </div>
+
+  {% if matches %}
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+      {% for m in matches %}
+        <article class="clean-card" style="padding: 1.75rem; border-color: {% if m.is_strong %}var(--cobalt-primary){% else %}var(--border-card){% endif %};">
+          
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              <span class="match-score-pill" style="font-size: 1.15rem;">{{ m.percentage }}%</span>
+              <div>
+                <span class="tag {% if m.is_strong %}tag-found{% else %}tag-lost{% endif %}" style="font-size: 0.75rem;">
+                  {% if m.is_strong %}STRONG MATCH (HIGH CONFIDENCE){% else %}POSSIBLE MATCH{% endif %}
+                </span>
+                <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-muted); margin-left: 0.5rem;">
+                  Match Pair #{{ m.id }}
+                </span>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem;">
+              <a href="{{ url_for('item_detail', item_id=m.found_item_id) }}#claim-section" class="btn btn-primary" style="font-size: 0.85rem; padding: 0.45rem 1rem;">
+                Claim Found Item →
+              </a>
+            </div>
+          </div>
+
+          <!-- Comparison Grid -->
+          <div class="match-compare-grid" style="margin-bottom: 1.25rem;">
+            <div class="match-col">
+              <h4>Lost Item (#LST-{{ m.lost_item_id }})</h4>
+              <p>
+                <a href="{{ url_for('item_detail', item_id=m.lost_item_id) }}" style="color: inherit; text-decoration: none;">
+                  {{ m.lost_title }}
+                </a>
+              </p>
+              <span>{{ m.lost_category }} &bull; {{ m.lost_location }} ({{ m.lost_date }})</span>
+              <div style="font-size: 0.8rem; color: var(--ink-secondary); margin-top: 0.35rem; line-height: 1.4;">
+                "{{ m.lost_desc }}"
+              </div>
+            </div>
+
+            <div class="match-divider">VS</div>
+
+            <div class="match-col">
+              <h4>Found Item (#FND-{{ m.found_item_id }})</h4>
+              <p>
+                <a href="{{ url_for('item_detail', item_id=m.found_item_id) }}" style="color: inherit; text-decoration: none;">
+                  {{ m.found_title }}
+                </a>
+              </p>
+              <span>{{ m.found_category }} &bull; {{ m.found_location }} ({{ m.found_date }})</span>
+              <div style="font-size: 0.8rem; color: var(--ink-secondary); margin-top: 0.35rem; line-height: 1.4;">
+                "{{ m.found_desc }}"
+              </div>
+            </div>
+          </div>
+
+          <!-- 4-Factor Confidence Breakdown -->
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; background-color: var(--bg-surface-soft); padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 0.75rem;">
+            <div>Category (25%): <strong>{{ m.breakdown.category }}%</strong></div>
+            <div>TF-IDF Cosine (35%): <strong>{{ m.breakdown.description }}%</strong></div>
+            <div>Location Proximity (20%): <strong>{{ m.breakdown.location }}%</strong></div>
+            <div>Date Proximity (20%): <strong>{{ m.breakdown.date }}%</strong></div>
+          </div>
+
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div style="background-color: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-md); padding: 3.5rem 2rem; text-align: center;">
+      <div style="font-size: 2.25rem; margin-bottom: 0.75rem;">🎯</div>
+      <h3 style="font-family: var(--font-heading); font-size: 1.35rem; font-weight: 700;">No Active Matches for Your Items Yet</h3>
+      <p style="font-size: 0.925rem; color: var(--ink-secondary); margin-top: 0.5rem; max-width: 500px; margin-left: auto; margin-right: auto;">
+        Our automated engine continuously evaluates newly submitted reports against your listings. You will receive an immediate in-app notification when a candidate exceeds the 60% confidence threshold.
+      </p>
+      <a href="{{ url_for('report_item', type='lost') }}" class="btn btn-primary" style="margin-top: 1.5rem;">
+        Log a Lost Item Report
+      </a>
+    </div>
+  {% endif %}
+
+</main>
+{% endblock %}

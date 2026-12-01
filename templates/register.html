@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}FindIt — Create Account{% endblock %}
+
+{% block content %}
+<main class="container" style="max-width: 520px; padding-top: 3.5rem;">
+
+  <div class="clean-card" style="padding: 2.25rem;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <h1 style="font-family: var(--font-heading); font-size: 1.85rem; font-weight: 700; letter-spacing: -0.02em;">
+        Register on FindIt Desk
+      </h1>
+      <p style="font-size: 0.875rem; color: var(--ink-secondary); margin-top: 0.35rem;">
+        Join the campus lost-and-found recovery network.
+      </p>
+    </div>
+
+    <form method="POST" action="{{ url_for('register') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div style="margin-bottom: 1.25rem;">
+        <label class="field-label" style="display: block; margin-bottom: 0.35rem;">Full Name *</label>
+        <input type="text" name="name" required class="input-text" style="width: 100%;" value="{{ name or '' }}" placeholder="Rishabh Sharma">
+      </div>
+
+      <div style="margin-bottom: 1.25rem;">
+        <label class="field-label" style="display: block; margin-bottom: 0.35rem;">Campus / Personal Email *</label>
+        <input type="email" name="email" required class="input-text" style="width: 100%;" value="{{ email or '' }}" placeholder="student@ksvcem.edu.in">
+      </div>
+
+      <div style="margin-bottom: 1.25rem;">
+        <label class="field-label" style="display: block; margin-bottom: 0.35rem;">Account Type *</label>
+        <select name="role" class="select-custom" style="width: 100%;">
+          <option value="owner" {% if role == 'owner' %}selected{% endif %}>Student / Item Owner</option>
+          <option value="finder" {% if role == 'finder' %}selected{% endif %}>Campus Staff / Finder</option>
+        </select>
+        <span style="font-size: 0.75rem; color: var(--ink-muted); margin-top: 0.25rem; display: block;">
+          Administrative accounts must be provisioned directly by campus IT.
+        </span>
+      </div>
+
+      <div style="margin-bottom: 1.5rem;">
+        <label class="field-label" style="display: block; margin-bottom: 0.35rem;">Password *</label>
+        <input type="password" name="password" required class="input-text" style="width: 100%;" placeholder="Minimum 6 characters">
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem; font-size: 0.95rem;">
+        Complete Registration →
+      </button>
+    </form>
+
+    <div style="border-top: 1px solid var(--border-subtle); margin-top: 1.75rem; padding-top: 1.25rem; text-align: center; font-size: 0.85rem; color: var(--ink-secondary);">
+      Already have an account? <a href="{{ url_for('login') }}" style="color: var(--cobalt-primary); font-weight: 600; text-decoration: none;">Sign in here</a>
+    </div>
+  </div>
+
+</main>
+{% endblock %}

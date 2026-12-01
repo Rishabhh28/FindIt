@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}FindIt — Campus Lost & Found Registry{% endblock %}
+
+{% block content %}
+<main class="container">
+
+  <!-- 1. Hero: Instantly Catches the Eye & Guides User Flow -->
+  <section class="hero-spotlight">
+    <div class="hero-text">
+      <h1>Lost something on campus? <br><span>Let's find it.</span></h1>
+      <p>
+        FindIt connects lost belongings with finders using smart automated matching. Report an item in seconds and get notified the moment a match appears.
+      </p>
+    </div>
+
+    <!-- Dual Primary Action Tiles -->
+    <div class="hero-action-tiles">
+      <a href="{{ url_for('report_item', type='lost') }}" class="action-tile tile-lost">
+        <div>
+          <div class="tile-icon">🔍</div>
+          <div class="tile-title">I Lost Something</div>
+          <div class="tile-desc">Log your item details to trigger automated campus matching.</div>
+        </div>
+        <div class="tile-cta">Report Lost Item →</div>
+      </a>
+
+      <a href="{{ url_for('report_item', type='found') }}" class="action-tile tile-found">
+        <div>
+          <div class="tile-icon">📦</div>
+          <div class="tile-title">I Found Something</div>
+          <div class="tile-desc">Submit a found item so the rightful owner can verify ownership.</div>
+        </div>
+        <div class="tile-cta">Report Found Item →</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 2. High Priority Match Spotlight Banner (When user has an active match) -->
+  {% if top_match %}
+    <section class="match-hero-card">
+      <div class="match-header-row">
+        <div class="match-badge-wrap">
+          <span class="match-score-pill">{{ top_match.percentage }}% MATCH</span>
+          <div>
+            <div class="match-title">Potential Match Found for Your Registered Item</div>
+            <div style="font-size: 0.85rem; color: var(--ink-secondary);">Scored by Scikit-Learn TF-IDF + Location & Date Proximity</div>
+          </div>
+        </div>
+        <a href="{{ url_for('matches_center') }}" class="btn btn-primary">Review All Matches ({{ active_matches_count }}) →</a>
+      </div>
+
+      <div class="match-compare-grid">
+        <div class="match-col">
+          <h4>Reported Lost Item</h4>
+          <p>{{ top_match.lost_title }}</p>
+          <span>Lost: {{ top_match.lost_date }} &bull; {{ top_match.lost_location }}</span>
+        </div>
+
+        <div class="match-divider">VS</div>
+
+        <div class="match-col">
+          <h4>Candidate Found Item</h4>
+          <p>{{ top_match.found_title }}</p>
+          <span>Found: {{ top_match.found_date }} &bull; {{ top_match.found_location }}</span>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  <!-- 3. Civic Metric Bar -->
+  <div style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.85rem 1.5rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; box-shadow: var(--shadow-sm);">
+    <div style="display: flex; gap: 2rem; font-family: var(--font-mono); font-size: 0.825rem; color: var(--ink-secondary);">
+      <div>TOTAL LOGGED: <strong style="color: var(--ink-primary);">{{ total_items }}</strong></div>
+      <div>RECOVERED: <strong style="color: var(--emerald-found);">{{ total_recovered }}</strong></div>
+      <div>RECOVERY RATE: <strong style="color: var(--cobalt-primary);">{{ recovery_rate }}%</strong></div>
+    </div>
+    <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-muted);">
+      SCIKIT ENGINE: <span style="color: var(--emerald-found); font-weight: 700;">ACTIVE</span>
+    </div>
+  </div>
+
+  <!-- 4. Search & Filter Bar -->
+  <section>
+    <form method="GET" action="{{ url_for('index') }}" class="search-bar-clean">
+      <div class="search-input-wrap">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" name="q" class="search-input" value="{{ search_query }}" placeholder="Search by title, location (e.g. 'Library', 'Canteen'), or description...">
+      </div>
+      <button type="submit" class="btn btn-primary" style="padding: 0.65rem 1.4rem;">Search</button>
+      {% if search_query or selected_type != 'all' or selected_category != 'all' %}
+        <a href="{{ url_for('index') }}" class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.65rem 1rem;">Clear</a>
+      {% endif %}
+    </form>
+
+    <!-- Quick Filter Pills -->
+    <div class="quick-filter-pills">
+      <a href="{{ url_for('index') }}" class="filter-pill {% if selected_type == 'all' and selected_category == 'all' %}active{% endif %}">
+        All Items ({{ total_items }})
+      </a>
+      <a href="{{ url_for('index', type='lost', category=selected_category, q=search_query) }}" class="filter-pill {% if selected_type == 'lost' %}active{% endif %}">
+        🔴 Lost Only
+      </a>
+      <a href="{{ url_for('index', type='found', category=selected_category, q=search_query) }}" class="filter-pill {% if selected_type == 'found' %}active{% endif %}">
+        🟢 Found Only
+      </a>
+      <a href="{{ url_for('index', type=selected_type, category='Electronics', q=search_query) }}" class="filter-pill {% if selected_category == 'Electronics' %}active{% endif %}">
+        ⚡ Electronics
+      </a>
+      <a href="{{ url_for('index', type=selected_type, category='Documents / IDs', q=search_query) }}" class="filter-pill {% if selected_category == 'Documents / IDs' %}active{% endif %}">
+        🪪 Documents / IDs
+      </a>
+      <a href="{{ url_for('index', type=selected_type, category='Bags & Luggage', q=search_query) }}" class="filter-pill {% if selected_category == 'Bags & Luggage' %}active{% endif %}">
+        🎒 Bags
+      </a>
+      <a href="{{ url_for('index', type=selected_type, category='Keys', q=search_query) }}" class="filter-pill {% if selected_category == 'Keys' %}active{% endif %}">
+        🔑 Keys
+      </a>
+      <a href="{{ url_for('index', type=selected_type, category='Accessories', q=search_query) }}" class="filter-pill {% if selected_category == 'Accessories' %}active{% endif %}">
+        👓 Accessories
+      </a>
+    </div>
+  </section>
+
+  <!-- 5. Active Registry Grid -->
+  <section>
+    <div class="section-headline">
+      <h2>Active Registry Records</h2>
+      <span style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink-muted);">Showing {{ items|length }} records</span>
+    </div>
+
+    {% if items %}
+      <div class="item-grid">
+        {% for item in items %}
+          <article class="clean-card">
+            <div class="card-top">
+              {% if item.report_type == 'lost' %}
+                <span class="tag tag-lost">Lost Item</span>
+                <span class="case-num">#LST-{{ item.id }}</span>
+              {% else %}
+                <span class="tag tag-found">Found Item</span>
+                <span class="case-num">#FND-{{ item.id }}</span>
+              {% endif %}
+            </div>
+
+            <h3 class="card-title">
+              <a href="{{ url_for('item_detail', item_id=item.id) }}" style="color: inherit; text-decoration: none;">
+                {{ item.title }}
+              </a>
+            </h3>
+
+            <p class="card-desc">{{ item.description }}</p>
+
+            {% if item.image_path %}
+              <div style="margin-bottom: 1rem; border-radius: var(--radius-sm); overflow: hidden; max-height: 140px; background-color: var(--bg-surface-soft); border: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: center;">
+                <img src="{{ url_for('static', filename='uploads/' + item.image_path) }}" alt="{{ item.title }}" style="width: 100%; height: 140px; object-fit: cover;">
+              </div>
+            {% endif %}
+
+            <div class="card-meta-chips">
+              <span class="meta-chip">📍 {{ item.location }}</span>
+              <span class="meta-chip">🏷️ {{ item.category }}</span>
+              {% if item.status == 'recovered' %}
+                <span class="meta-chip" style="background-color: var(--emerald-soft); color: var(--emerald-found); font-weight: 600;">
+                  ✓ Recovered
+                </span>
+              {% elif item.status == 'claimed' %}
+                <span class="meta-chip" style="background-color: var(--amber-soft); color: var(--amber-alert); font-weight: 600;">
+                  ⏳ Claim Pending
+                </span>
+              {% endif %}
+            </div>
+
+            <div class="card-action-row">
+              <span class="card-date">{{ item.event_date }}</span>
+              <div style="display: flex; gap: 0.5rem;">
+                <a href="{{ url_for('item_detail', item_id=item.id) }}" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">
+                  View
+                </a>
+                {% if item.report_type == 'found' and item.status == 'open' and session.get('user_id') != item.user_id %}
+                  <a href="{{ url_for('item_detail', item_id=item.id) }}#claim-section" class="btn btn-primary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">
+                    Claim
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div style="background-color: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-md); padding: 3rem 2rem; text-align: center;">
+        <div style="font-size: 2rem; margin-bottom: 0.75rem;">📭</div>
+        <h3 style="font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700;">No items found matching your filter</h3>
+        <p style="font-size: 0.9rem; color: var(--ink-secondary); margin-top: 0.5rem;">
+          Try adjusting your search keywords, clear active category filters, or submit a new report.
+        </p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary" style="margin-top: 1.25rem;">View All Records</a>
+      </div>
+    {% endif %}
+  </section>
+
+</main>
+{% endblock %}

@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+
+# Secrets & Environment Variables
+.secret_key
+.env
+.env.*
+
+# SQLite Databases (generated on init / seed / test)
+*.db
+*.sqlite
+*.sqlite3
+findit.db
+test_findit.db
+
+# User & Test Uploaded Images (keep folder structure only)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# IDE & OS Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
